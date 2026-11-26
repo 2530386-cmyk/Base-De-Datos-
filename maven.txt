@@ -1,0 +1,1 @@
+Este proyecto está hecho en Python, por eso no usa Maven. Las librerías que necesita están en pip.txt.
