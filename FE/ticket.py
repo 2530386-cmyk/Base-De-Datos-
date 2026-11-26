@@ -16,7 +16,7 @@ def importe(cantidad, precio, descuento):
 
 
 def _renglon(cant, desc, unit, total):
-    return f"{cant:<4} {desc:<17} {unit:>9} {total:>10}"
+    return f"{cant:<4} {desc:<13} {unit:^12} {total:>12}"
 
 
 def _formato_fecha(fecha):
@@ -43,7 +43,7 @@ def armar_ticket(id_venta, fecha, cliente, vendedor, lineas, total):
         f"Cliente : {cliente or '-'}",
         f"Vendedor: {vendedor or '-'}",
         raya,
-        _renglon("CANT", "DESCRIPCION", "P.UNIT", "TOTAL"),
+        _renglon("CANT", "DESCRIPCION", "P. UNITARIO", "TOTAL"),
         raya,
     ]
     piezas = 0
@@ -52,19 +52,19 @@ def armar_ticket(id_venta, fecha, cliente, vendedor, lineas, total):
         piezas += int(cantidad)
         bruto = dinero(Decimal(cantidad) * Decimal(precio))
         subtotal += bruto
-        partes = textwrap.wrap(descripcion, 17) or [""]
-        salida.append(_renglon(str(cantidad), partes[0], f"{dinero(precio):,}", f"{bruto:,}"))
+        partes = textwrap.wrap(descripcion, 13) or [""]
+        salida.append(_renglon(str(cantidad), partes[0], f"${dinero(precio):,}", f"${bruto:,}"))
         for resto in partes[1:]:
             salida.append(_renglon("", resto, "", ""))
         if Decimal(descuento) > 0:
             rebaja = bruto - importe(cantidad, precio, descuento)
             etiqueta = f"Desc {Decimal(descuento).normalize():f}%"
-            salida.append(_renglon("", etiqueta, "", f"-{rebaja:,}"))
+            salida.append(_renglon("", etiqueta, "", f"-${rebaja:,}"))
     salida.append(raya)
     salida.append(f"ARTICULOS: {piezas}")
     ahorro = subtotal - dinero(total)
+    salida.append(f"SUBTOTAL ${dinero(subtotal):,}".rjust(ANCHO))
     if ahorro > 0:
-        salida.append(f"SUBTOTAL ${subtotal:,}".rjust(ANCHO))
         salida.append(f"DESCUENTO -${ahorro:,}".rjust(ANCHO))
     salida.append(f"TOTAL ${dinero(total):,}".rjust(ANCHO))
     salida.append(raya)
